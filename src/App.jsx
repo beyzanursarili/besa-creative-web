@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, MotionConfig, useMotionValue, useSpring, useInView } from "framer-motion";
 import { Menu, X, MessageCircle, Send, Zap, Palette, Megaphone, Package, Monitor } from "lucide-react";
 
@@ -146,7 +146,7 @@ function Cursor({ waving }) {
   const sy = useSpring(y, { stiffness: 150, damping: 18 });
   const [hover, setHover] = useState(false);
   const [down, setDown] = useState(false);
-  const [fine] = useState(() => window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  const [fine] = useState(() => typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
 
   useEffect(() => {
     if (!fine) return;
@@ -436,7 +436,17 @@ function Footer() {
   );
 }
 
-export default function App() {
+// Beklenmedik bir hata olursa beyaz ekran yerine hata mesajını gösterir
+class ErrorBoundary extends React.Component {
+  state = { error: null };
+  static getDerivedStateFromError(error) { return { error }; }
+  render() {
+    if (this.state.error) return <pre style={{ padding: 24, whiteSpace: "pre-wrap", color: "#9d1915" }}>{String(this.state.error)}</pre>;
+    return this.props.children;
+  }
+}
+
+function Site() {
   const contactRef = useRef(null);
   const atContact = useInView(contactRef, { amount: 0.3 });
   const [lang, setLang] = useState("tr");
@@ -460,5 +470,13 @@ export default function App() {
       </div>
     </MotionConfig>
     </LangCtx.Provider>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <Site />
+    </ErrorBoundary>
   );
 }
